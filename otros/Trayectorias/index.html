@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Trayectorias — Juego de ecuaciones cuadráticas</title>
+  <script type="module" crossorigin src="./assets/index-9_P8Yz-1.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BcsaRZDu.css">
+</head>
+<body>
+  <div id="stage-shell">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-menu" type="button" class="btn hidden">← Menú</button>
+        <button id="btn-mapa" type="button" class="btn hidden">← Mapa</button>
+        <span id="hud-nivel-titulo" class="hud-title">Trayectorias · Mapa de mundos</span>
+        <span id="hud-pajaros" class="hud-pill">14 niveles</span>
+        <span id="hud-timer" class="hud-pill hud-timer hidden" aria-live="off">45 s</span>
+      </div>
+
+      <div class="topbar-right">
+        <div id="topbar-drawer" class="topbar-drawer">
+          <button id="btn-practica" type="button" class="btn btn-practice">Práctica libre</button>
+          <button id="btn-diario" type="button" class="btn btn-daily">Desafío diario</button>
+          <button id="btn-taller" type="button" class="btn">
+            Taller
+          </button>
+          <button id="btn-contrarreloj" type="button" class="btn btn-toggle" aria-pressed="false">
+            Contrarreloj
+          </button>
+          <button id="btn-proyeccion" type="button" class="btn btn-toggle" aria-pressed="false">
+            Modo proyección
+          </button>
+        </div>
+        <button id="btn-silencio" type="button" class="btn btn-toggle" aria-pressed="false" aria-label="Alternar sonido">
+          <svg id="icono-sonido" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" fill-opacity=".2"/><path id="icono-sonido-ondas" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" style="display:none"/><path id="icono-sonido-x" d="M16 9l5 6M21 9l-5 6"/></svg><span id="texto-sonido">Silencio</span>
+        </button>
+        <button id="btn-mobile-menu" type="button" class="btn btn-mobile-menu" aria-expanded="false" aria-controls="topbar-drawer" aria-label="Más opciones">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg><span>Menú</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="game-viewport">
+      <div id="game-root" aria-label="Escenario del juego Trayectorias"></div>
+
+      <aside id="equation-panel" class="equation-panel hidden" aria-label="Panel de ecuación cuadrática">
+        <div class="panel-header">
+          <span id="panel-fase-badge" class="phase-badge" data-fase="observar">Observar</span>
+          <button id="btn-panel-toggle" type="button" class="btn btn-panel-toggle" aria-expanded="true" aria-label="Ocultar o mostrar panel">−</button>
+        </div>
+
+        <div class="panel-body">
+          <div id="practice-bar" class="practice-bar hidden">
+            <div class="practice-presets" role="group" aria-label="Escenario de práctica">
+              <button type="button" class="btn btn-preset" data-preset="suelo">Suelo</button>
+              <button type="button" class="btn btn-preset" data-preset="torre">Torre</button>
+              <button type="button" class="btn btn-preset" data-preset="obstaculos">Obstáculos</button>
+            </div>
+            <div class="practice-actions">
+              <button id="btn-reponer-obj" type="button" class="btn btn-preset">Reponer objetivos</button>
+              <button id="btn-zoom-practica" type="button" class="btn btn-preset" aria-pressed="false">Alejar (×1)</button>
+            </div>
+          </div>
+
+          <p id="panel-desc" class="panel-desc"></p>
+
+          <form id="equation-form" novalidate style="display:flex; flex-direction:column; gap:8px;">
+            <div id="wrap-pred" class="wrap-pred hidden">
+              <div class="wrap-pred-row">
+                <label for="input-pred">¿En qué x cae?</label>
+                <input id="input-pred" class="coef-input" type="text" inputmode="decimal" autocomplete="off" placeholder="x = ?">
+              </div>
+              <button id="btn-no-cae" type="button" class="btn btn-no-cae">Nunca cae (a &gt; 0)</button>
+            </div>
+
+            <div id="forma-toggle" class="forma-toggle hidden" role="group" aria-label="Formato de ecuación">
+              <button type="button" class="btn btn-preset is-active" data-forma="estandar">ax² + bx + c</button>
+              <button type="button" class="btn btn-preset" data-forma="factorizada">a(x − r₁)(x − r₂)</button>
+            </div>
+
+            <div id="equation-inline-std" class="equation-inline" aria-label="Coeficientes de la ecuación">
+              <span>y =</span>
+              <span class="coef-box">
+                <input id="coef-a" class="coef-input" type="text" inputmode="decimal" autocomplete="off" aria-label="Coeficiente a">
+                <span id="lock-a" class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" fill-opacity=".2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+              </span>
+              <span>x² +</span>
+              <span class="coef-box">
+                <input id="coef-b" class="coef-input" type="text" inputmode="decimal" autocomplete="off" aria-label="Coeficiente b">
+                <span id="lock-b" class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" fill-opacity=".2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+              </span>
+              <span>x +</span>
+              <span class="coef-box">
+                <input id="coef-c" class="coef-input" type="text" inputmode="decimal" autocomplete="off" aria-label="Término c">
+                <span id="lock-c" class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" fill-opacity=".2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+              </span>
+            </div>
+
+            <div id="equation-inline-fact" class="equation-inline equation-inline-fact hidden" aria-label="Forma factorizada de la ecuación">
+              <span>y =</span>
+              <span class="coef-box">
+                <input id="fact-a" class="coef-input" type="text" inputmode="decimal" autocomplete="off" aria-label="Coeficiente a factorizado">
+              </span>
+              <span>(x −</span>
+              <span class="coef-box">
+                <input id="fact-r1" class="coef-input" type="text" inputmode="decimal" autocomplete="off" aria-label="Primera raíz r1" disabled>
+                <span id="lock-r1" class="lock-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor" fill-opacity=".2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+              </span>
+              <span>)(x −</span>
+              <span class="coef-box">
+                <input id="fact-r2" class="coef-input" type="text" inputmode="decimal" autocomplete="off" aria-label="Segunda raíz r2">
+              </span>
+              <span>)</span>
+            </div>
+
+            <div id="practice-sliders" class="practice-sliders hidden" aria-label="Deslizadores de coeficientes">
+              <div id="slider-row-a" class="slider-row">
+                <label class="slider-label" for="slider-a"><span class="slider-name">a</span><span class="slider-hint">abertura</span></label>
+                <input id="slider-a" class="coef-slider" type="range" min="-2" max="1" step="0.05" value="-1">
+                <span id="slider-val-a" class="slider-val">−1</span>
+              </div>
+              <div id="slider-row-b" class="slider-row">
+                <label class="slider-label" for="slider-b"><span class="slider-name">b</span><span class="slider-hint">inclinación</span></label>
+                <input id="slider-b" class="coef-slider" type="range" min="-4" max="12" step="0.25" value="6">
+                <span id="slider-val-b" class="slider-val">6</span>
+              </div>
+              <div id="slider-row-c" class="slider-row">
+                <label class="slider-label" for="slider-c"><span class="slider-name">c</span><span class="slider-hint">altura</span></label>
+                <input id="slider-c" class="coef-slider" type="range" min="0" max="10" step="0.5" value="8">
+                <span id="slider-val-c" class="slider-val">8</span>
+              </div>
+              <div id="slider-row-r2" class="slider-row hidden">
+                <label class="slider-label" for="slider-r2"><span class="slider-name">r₂</span><span class="slider-hint">raíz</span></label>
+                <input id="slider-r2" class="coef-slider" type="range" min="1" max="18" step="0.5" value="6">
+                <span id="slider-val-r2" class="slider-val">6</span>
+              </div>
+            </div>
+
+            <div id="live-equation-preview" class="live-preview" aria-live="polite">y = −x² + 4x</div>
+
+            <div class="controls-row">
+              <button type="button" class="btn btn-op" data-keypad-op="sign" aria-label="Cambiar signo">±</button>
+              <button type="button" class="btn btn-op" data-keypad-op="slash" aria-label="Insertar fracción">/</button>
+              <button id="btn-lanzar" type="submit" class="btn btn-primary btn-launch">Lanzar</button>
+            </div>
+          </form>
+
+          <div id="hud-feedback" class="hud-feedback is-info" role="status" aria-live="polite"></div>
+
+          <div id="diff-box" class="diff-box hidden" aria-live="polite">
+            <div class="diff-header">
+              <strong>¿Qué cambió?</strong>
+              <span id="diff-chips" class="diff-chips"></span>
+            </div>
+            <p id="diff-text" class="diff-text"></p>
+          </div>
+
+          <div id="hud-hint-wrap" class="hud-hint-wrap hidden">
+            <button id="btn-pista" type="button" class="btn">Ver pista de método</button>
+            <p id="hud-hint-text" class="hud-hint-text hidden"></p>
+          </div>
+
+          <div id="post-level-actions" class="post-level-actions hidden">
+            <button id="btn-replay-reintentar" type="button" class="btn">Reintentar</button>
+            <button id="btn-replay-siguiente" type="button" class="btn btn-success">Siguiente →</button>
+            <button id="btn-nuevo-reto" type="button" class="btn btn-daily hidden">Otro reto</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div id="taller-modal" class="taller-modal hidden" role="dialog" aria-modal="true" aria-labelledby="taller-titulo">
+      <div class="taller-card taller-studio">
+        <div class="taller-header">
+          <div>
+            <h2 id="taller-titulo" style="margin:0; font-size:1.3rem;">Taller de personalización</h2>
+            <div id="taller-stats" class="taller-stats">0 ★ · 0 medallas</div>
+          </div>
+          <button id="btn-taller-cerrar" type="button" class="btn">Cerrar</button>
+        </div>
+
+        <div class="taller-layout">
+          <div class="taller-stage-col">
+            <div class="taller-stage" aria-label="Vista previa en vivo del pájaro">
+              <div class="taller-stage-badge">Vista previa · Todos los modos</div>
+              <svg id="taller-bird-svg" viewBox="0 0 320 240" width="320" height="240" role="img" aria-label="Pájaro personalizado"></svg>
+            </div>
+            <div id="taller-summary" class="taller-summary"></div>
+          </div>
+
+          <div class="taller-controls-col">
+            <div class="taller-tabs" role="tablist" aria-label="Categorías del taller">
+              <button type="button" class="btn taller-tab is-active" data-taller-tab="color" role="tab" aria-selected="true">Color</button>
+              <button type="button" class="btn taller-tab" data-taller-tab="accesorios" role="tab" aria-selected="false">Accesorios</button>
+              <button type="button" class="btn taller-tab" data-taller-tab="estela" role="tab" aria-selected="false">Estela</button>
+            </div>
+
+            <div id="taller-pane-color" class="taller-pane" role="tabpanel">
+              <div class="taller-custom-card">
+                <div class="taller-custom-head">
+                  <strong>Color libre (RGB / HEX)</strong>
+                  <span id="taller-custom-chip" class="taller-custom-chip">Personalizado</span>
+                </div>
+
+                <div class="taller-swatches-row">
+                  <div id="taller-swatches" class="taller-swatches" aria-label="Colores rápidos por defecto"></div>
+                  <label class="taller-picker-btn" title="Selector de color">
+                    <input id="taller-color-picker" type="color" value="#2563eb" aria-label="Elegir color en paleta">
+                    <span>Paleta</span>
+                  </label>
+                </div>
+
+                <div class="taller-hex-row">
+                  <label for="taller-hex-input">HEX</label>
+                  <span id="taller-hex-dot" class="taller-hex-dot"></span>
+                  <input id="taller-hex-input" class="taller-hex-input" type="text" maxlength="7" spellcheck="false" autocomplete="off" value="#2563eb" aria-label="Código hexadecimal del color">
+                </div>
+
+                <div class="taller-rgb-sliders">
+                  <div class="taller-rgb-row">
+                    <label for="taller-rgb-r" class="rgb-tag is-r">R</label>
+                    <input id="taller-rgb-r" class="coef-slider rgb-slider-r" type="range" min="0" max="255" step="1" value="37" aria-label="Rojo R">
+                    <span id="taller-val-r" class="rgb-val">37</span>
+                  </div>
+                  <div class="taller-rgb-row">
+                    <label for="taller-rgb-g" class="rgb-tag is-g">G</label>
+                    <input id="taller-rgb-g" class="coef-slider rgb-slider-g" type="range" min="0" max="255" step="1" value="99" aria-label="Verde G">
+                    <span id="taller-val-g" class="rgb-val">99</span>
+                  </div>
+                  <div class="taller-rgb-row">
+                    <label for="taller-rgb-b" class="rgb-tag is-b">B</label>
+                    <input id="taller-rgb-b" class="coef-slider rgb-slider-b" type="range" min="0" max="255" step="1" value="235" aria-label="Azul B">
+                    <span id="taller-val-b" class="rgb-val">235</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="taller-section">
+                <h3>Paletas desbloqueables</h3>
+                <div id="taller-colores" class="taller-grid"></div>
+              </div>
+            </div>
+
+            <div id="taller-pane-accesorios" class="taller-pane hidden" role="tabpanel">
+              <div class="taller-section">
+                <h3>Accesorios desbloqueables</h3>
+                <div id="taller-accesorios" class="taller-grid"></div>
+              </div>
+            </div>
+
+            <div id="taller-pane-estela" class="taller-pane hidden" role="tabpanel">
+              <div class="taller-section">
+                <h3>Estelas de vuelo</h3>
+                <div id="taller-estelas" class="taller-grid"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="ajustes-modal" class="taller-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ajustes-titulo">
+      <div class="taller-card">
+        <div class="taller-header">
+          <div>
+            <h2 id="ajustes-titulo" style="margin:0; font-size:1.25rem;">Ajustes</h2>
+            <div class="taller-stats">Preferencias y gestión del progreso guardado</div>
+          </div>
+          <button id="btn-ajustes-cerrar" type="button" class="btn">Cerrar</button>
+        </div>
+
+        <div class="taller-section">
+          <h3>Datos guardados</h3>
+          <p style="margin:0 0 10px; font-size:0.9rem; color:#475569;">
+            Reiniciar borrará tus estrellas de Entrenamiento y Campaña, medallas, desafíos diarios y personalización desbloqueada.
+          </p>
+          <button id="btn-reiniciar-pedir" type="button" class="btn btn-danger">
+            Reiniciar progreso
+          </button>
+
+          <div id="reset-confirm-bar" class="reset-confirm-bar hidden" role="alert" style="margin-top:10px; border-radius:8px;">
+            <span>¿Confirmas borrar todo el progreso de forma permanente?</span>
+            <button id="btn-reiniciar-confirmar" type="button" class="btn btn-danger">Sí, reiniciar todo</button>
+            <button id="btn-reiniciar-cancelar" type="button" class="btn">Cancelar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="portrait-notice" class="portrait-notice" role="dialog" aria-modal="false">
+      <p>Consejo: puedes girar tu teléfono a horizontal para ver el escenario más amplio, o continuar jugando en vertical.</p>
+      <button id="btn-portrait-ignorar" type="button" class="btn btn-primary">Continuar en vertical</button>
+    </div>
+  </div>
+
+</body>
+</html>
+
